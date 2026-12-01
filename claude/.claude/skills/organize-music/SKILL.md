@@ -26,11 +26,13 @@ List everything in `/mnt/media/docker/soulseek/downloads/` — both album direct
 
 ### Step 2: Identify metadata
 
-For each album directory and any group of loose files, extract metadata from the first `.flac` or `.mp3` file using `ffprobe`:
+For each album directory and any group of loose files, extract metadata from the first `.flac` or `.mp3` file with `kid3-cli`:
 
 ```bash
-ffprobe -v quiet -show_entries format_tags=artist,album,date -of default "<file>"
+kid3-cli -c 'get artist' -c 'get albumartist' -c 'get album' -c 'get date' "<file>"
 ```
+
+> On kraken, only `kid3-cli` is installed (checked 2026-12-01). The `ffprobe` and `metaflac` commands below fail with "command not found" until `ffmpeg`/`flac` are installed.
 
 This gives you the artist name, album name, and release year. Present findings to the user in a table before moving anything.
 
