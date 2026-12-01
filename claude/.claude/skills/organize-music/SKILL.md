@@ -84,7 +84,8 @@ After all moves, verify by listing the new contents of each affected band folder
 Track filenames follow the template **`00 Title.ext`** (zero-padded track number, space, TITLE tag verbatim) — the whole library was normalized to this in July 2026. When organizing new albums, rename tracks to match.
 
 - **Title source:** the TITLE tag, kept verbatim — preserve stylization (all caps, lowercase, punctuation) exactly as tagged.
-- **Character policy:** only `/` is substituted (with `-`). Windows-unsafe characters (`?`, `:`, etc.) are kept verbatim; the library is ext4/Jellyfin-only.
+- **Character policy:** only `/` is substituted (with `-`). Windows-unsafe characters (`?`, `:`, etc.) are kept verbatim on disk. The library is also synced over SMB to an Android DAP, which rejects `?` and `:`, so kraken's Samba `[music]` share maps them to fullwidth `？`/`：` (vfs_catia, since 2026-11-30). Any other unsafe character still reaches the DAP as a mangled name.
+- **No trailing `.` or space** on a folder or file name: SMB can't serve those and the DAP gets a mangled name like `_C9OJF~C`. For a title ending in "...", use `…` (U+2026), as in `vianova/(2023) …A Way Out`.
 - **Feat credits:** normalize to `(feat. Name)` — parentheses, lowercase "feat." — in both the TITLE tag and the filename (e.g. `[Ft. X]` → `(feat. X)`).
 - **Multi-disc albums:** all discs live flat in the album folder (no `CD 1`/`Disc 1` subfolders) with a disc prefix on every disc: `01-01 Title`, `02-01 Title`. Single-disc albums never get the prefix.
 - **Companion files** (`.lrc`, `.txt` lyrics sharing the audio file's basename) must be renamed in sync with their audio file, or lyric pairing breaks. Beware near-miss stems from Unicode look-alikes (U+2010 hyphen vs `-`): derive the companion's new name from the audio file's new name, not independently.
