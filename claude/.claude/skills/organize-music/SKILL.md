@@ -93,6 +93,7 @@ Track filenames follow the template **`00 Title.ext`** (zero-padded track number
 - **Companion files** (`.lrc`, `.txt` lyrics sharing the audio file's basename) must be renamed in sync with their audio file, or lyric pairing breaks. Beware near-miss stems from Unicode look-alikes (U+2010 hyphen vs `-`): derive the companion's new name from the audio file's new name, not independently.
 - **If track-number tags are missing** but filenames contain the numbers, backfill TRACKNUMBER from the filename first, then rename.
 - Cover art (`cover.jpg`, `folder.jpg`), `album.nfo`, and booklet PDFs are left as-is.
+- **Delete playlist files** (`.m3u`, `.m3u8`, `.pls`) that come with a download. Jellyfin imports them as playlists, and since it mounts the music folder read-only, it can't delete them later (Infuse and the Jellyfin UI show "error deleting the item"). This happened with a Living Sacrifice album on 2026-12-02.
 
 ## Reading and editing tags
 
