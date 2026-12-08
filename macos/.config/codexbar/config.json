@@ -12,6 +12,9 @@
     },{
       "claudeResetCreditsVisibilityMigrated" : true,
       "enabled" : true,
+      "hiddenUsageItemIDs" : [
+        "section:claude-extra-usage"
+      ],
       "id" : "claude"
     },{
       "enabled" : false,
@@ -39,7 +42,11 @@
       "enabled" : false,
       "id" : "gemini"
     },{
-      "enabled" : false,
+      "enabled" : true,
+      "hiddenUsageItemIDs" : [
+        "metric:antigravity-quota-summary-3p-5h",
+        "metric:antigravity-quota-summary-3p-weekly"
+      ],
       "id" : "antigravity"
     },{
       "enabled" : false,
@@ -314,6 +321,42 @@
     },{
       "enabled" : false,
       "id" : "parallel"
+    },{
+      "enabled" : false,
+      "id" : "soniox"
+    },{
+      "enabled" : false,
+      "id" : "futureagi"
+    },{
+      "enabled" : false,
+      "id" : "claudeplatform"
+    },{
+      "enabled" : false,
+      "id" : "munito"
+    },{
+      "enabled" : false,
+      "id" : "traecn"
+    },{
+      "enabled" : false,
+      "id" : "chatbox"
+    },{
+      "enabled" : false,
+      "id" : "abliteration"
+    },{
+      "enabled" : false,
+      "id" : "opendesign"
+    },{
+      "enabled" : false,
+      "id" : "siliconflow"
+    },{
+      "enabled" : false,
+      "id" : "tripo"
+    },{
+      "enabled" : false,
+      "id" : "googledeveloper"
+    },{
+      "enabled" : false,
+      "id" : "trustedrouter"
     }],
   "version" : 1
 }
