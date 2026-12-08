@@ -6,7 +6,7 @@
 # changes or commits that block a fast-forward get a one-line warning instead. When a
 # dotfiles pull adds or removes files in a package this machine links, it relinks with
 # install.sh --links. `autopull -f` runs it now, ignoring the 12 hours.
-# The Macs don't opt in: highwind's GitHub key waits for 1Password approval on screen.
+# The Macs don't opt in; they pull by hand.
 
 autopull() {
   local force=0

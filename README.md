@@ -12,7 +12,7 @@ Every machine gets only the packages it needs: a server doesn't get the dev tool
 | `claude` | Claude Code: global CLAUDE.md, settings, hooks, shared skills, statusline | Macs, servers, ragnarok |
 | `dev` | Node (nvm, pnpm), PHP, localdev, worktrunk, Zed, opencode, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
 | `desktop` | Ghostty, yazi, fonts, video conversion helpers | Macs, ragnarok |
-| `macos` | CodexBar, 1Password SSH agent, keychain unlock over SSH | Macs |
+| `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH | Macs |
 
 ## Machines
 
@@ -51,7 +51,7 @@ A new machine needs `machines/<hostname>/packages` first (copy the closest one).
 
 **The Linux boxes update themselves.** kraken, hades and ragnarok list their repos in `AUTOPULL` in `host.zsh`. When you open a shell there, at most once every 12 hours, they fast-forward those repos and relink if a pull added or removed files in one of their packages. Local changes or commits that block a fast-forward just get a warning. `autopull -f` checks right now. The Macs pull by hand.
 
-After setup: sign into 1Password (SSH agent), `gh auth login`, and put secrets in `~/.zshrc.local`.
+After setup: copy `~/.ssh/id_ed25519` and `~/.ssh/id_rsa` from another Mac (`scp -p`, then `chmod 600`; the Macs use on-disk keys, not the 1Password SSH agent), `gh auth login`, and put secrets in `~/.zshrc.local`.
 
 ## Homebrew
 
