@@ -7,6 +7,19 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "ssh_connections": [
+    {
+      "host": "bahamut",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/Users/drodriguez/projects/sites/ticketin"
+          ]
+        }
+      ]
+    }
+  ],
   "cli_default_open_behavior": "new_window",
   "project_panel": {
     "dock": "left"
