@@ -57,6 +57,9 @@ Diego's personal notes are an Obsidian vault at `~/Library/Mobile Documents/iClo
 # Google Workspace
 Gmail, Google Calendar, Drive, Sheets and Docs are reached through `gwsa`, Diego's local multi-account wrapper around the `gws` CLI. Accounts: `personal` (gmail.com, the default) and `work` (strangepixels.co). Never call `gws` bare: it has no credentials, or the wrong account's. Prefer `gwsa` over the claude.ai Gmail / Calendar / Drive MCP tools unless Diego asks for them. Load the `gwsa` skill (`~/.claude/skills/gwsa/SKILL.md`) before the first call: invocation shape, `--params` vs `--json`, auth errors.
 
+# Slack
+When a session needs to check Slack and does not have Slack MCP tools directly connected (e.g., Antigravity, Codex, pi), shell out to a read-only headless Claude Code (`claude -p`) agent instead. Load the `slack` skill (`~/.agents/skills/slack/SKILL.md`, source in `~/mainframe/.claude/skills/slack/SKILL.md`) for workspace prefixes, exact flags, and safety rules. Never send or modify Slack messages without Diego's explicit approval.
+
 # Node Memory Limits (16GB RAM Macs)
 Uncapped node worker pools have exhausted swap and forced macOS to suspend apps (2026-08-17: a 9-worker test run used ~13GB). Rules:
 - ALWAYS cap workers on test/build runs: jest/vitest `--maxWorkers=2`, playwright `--workers=2`, or `VITEST_MAX_THREADS=2`.
