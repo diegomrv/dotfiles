@@ -59,6 +59,8 @@ brew "php@8.4", restart_service: :changed
 brew "pkgconf"
 # Rsync for cloud storage
 brew "rclone"
+# Encrypted daily backup to kraken (mainframe/tools/backup)
+brew "restic"
 # Persistent key-value database, with built-in net interface
 brew "redis", restart_service: :changed
 # Safe, concurrent, practical language

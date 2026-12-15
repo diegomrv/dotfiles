@@ -4,7 +4,7 @@
 #   ~/.zshrc.local                            secrets and local overrides (untracked)
 
 # Repo root, resolved through the stow symlink (~/.zshrc -> <repo>/shell/.zshrc).
-# It sits at ~/mainframe/dotfiles on the Macs and ~/dotfiles on the Linux boxes.
+# It sits at ~/dotfiles, except on bahamut (~/mainframe/dotfiles).
 export DOTFILES_DIR="${${:-$HOME/.zshrc}:A:h:h}"
 HOST_NAME="$(scutil --get LocalHostName 2>/dev/null || hostname -s)"
 

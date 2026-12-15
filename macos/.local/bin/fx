@@ -1,0 +1,200 @@
+#!/usr/bin/python3
+"""Currency conversion for the Vorssaint Command Bar.
+
+Saved in Vorssaint as a Script shortcut named "$". The bar passes everything
+typed after "$ " as ONE argument, runs this when typing pauses, and shows
+whatever it prints (Return copies that line):
+
+    $ 500usd          ->  500 USD = 9,233.40 MXN
+    $ 500             ->  same: a bare number is USD to MXN
+    $ 1,200 pesos     ->  MXN on its own goes to USD
+    $ 50 eur a usd    ->  any pair; "to", "in", "a", "en" are optional
+    $ 5k dlls         ->  "k" means thousands; dlls/dolares/pesos/euros work
+
+Rates come from open.er-api.com (keyless, ~166 currencies, daily), with the
+fawazahmed0 currency-api on jsDelivr as fallback (~340). One USD table is
+cached in ~/.cache/vorssaint-fx/ for 12h and every pair is worked out from it,
+so it is about two requests a day no matter how many pairs get typed.
+
+Vorssaint kills the script after 5s, and empty output means "nothing yet"
+while a non-zero exit shows a "script failed" row. So: half-typed input prints
+nothing, every message exits 0, and each fetch is capped at 2s.
+
+Runs on the system python (3.9) because the app's PATH is the bare launchd one.
+"""
+import json
+import math
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.request
+from datetime import datetime
+
+DEFAULT_FROM = "USD"  # a bare number, like "$ 500"
+HOME_CURRENCY = "MXN"  # the target when only the source is given
+HOME_FALLBACK = "USD"  # the target when the source is already MXN
+
+MAX_AGE = 12 * 3600  # refresh the table after this
+STALE_AFTER = 24 * 3600  # label the answer with its age after this
+RETRY_AFTER = 60  # after a failed fetch, don't try again for this long
+TIMEOUT = 2  # per source; two sources must fit inside Vorssaint's 5s
+
+CACHE_DIR = os.path.expanduser("~/.cache/vorssaint-fx")
+CACHE = os.path.join(CACHE_DIR, "usd.json")
+FAILED = os.path.join(CACHE_DIR, "last-failure")
+
+ALIASES = {
+    "dolar": "USD", "dolares": "USD", "dollar": "USD", "dollars": "USD",
+    "dlls": "USD", "dls": "USD", "dll": "USD",
+    "peso": "MXN", "pesos": "MXN",
+    "euro": "EUR", "euros": "EUR", "€": "EUR",
+    "libra": "GBP", "libras": "GBP", "£": "GBP",
+}
+FILLER = {"to", "in", "into", "a", "en"}
+TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?|\.\d+|[a-z]+|[€£]")
+
+
+def parse(text):
+    """(amount, [currency words]) or None while the input is still half-typed."""
+    text = unicodedata.normalize("NFKD", text.lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    amount, words = None, []
+    for tok in TOKEN.findall(text):
+        if tok[0].isdigit() or tok[0] == ".":
+            if amount is not None:
+                return None
+            amount = float(tok.replace(",", ""))
+        elif tok == "k" and amount is not None and not words:
+            amount *= 1000
+        elif tok not in FILLER:
+            words.append(tok)
+    if amount is None and not words:
+        return None
+    return (1.0 if amount is None else amount), words
+
+
+def resolve(word, rates):
+    """A currency code, None while still typing, or raise for a real unknown."""
+    if word in ALIASES:
+        return ALIASES[word]
+    if word.upper() in rates:
+        return word.upper()
+    if len(word) < 3 or any(a.startswith(word) for a in ALIASES):
+        return None
+    raise LookupError(word.upper() if len(word) == 3 else word)
+
+
+def from_er_api(data):
+    stamp = datetime.fromtimestamp(data["time_last_update_unix"])
+    return "open.er-api.com", stamp.strftime("%Y-%m-%d"), data["rates"]
+
+
+def from_currency_api(data):
+    rates = {k.upper(): v for k, v in data["usd"].items() if isinstance(v, (int, float))}
+    return "currency-api", data["date"], rates
+
+
+SOURCES = [
+    ("https://open.er-api.com/v6/latest/USD", from_er_api),
+    ("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+     from_currency_api),
+]
+
+
+def fetch():
+    for url, read in SOURCES:
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "vorssaint-fx"})
+            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+                source, date, rates = read(json.load(response))
+            if rates.get(HOME_CURRENCY) and rates.get("USD"):
+                return {"source": source, "date": date, "fetched": time.time(), "rates": rates}
+        except Exception:
+            continue
+    return None
+
+
+def load_table():
+    table = None
+    try:
+        with open(CACHE) as f:
+            table = json.load(f)
+    except (OSError, ValueError):
+        pass
+    if table and time.time() - table["fetched"] < MAX_AGE:
+        return table
+    try:
+        if time.time() - os.path.getmtime(FAILED) < RETRY_AFTER:
+            return table
+    except OSError:
+        pass
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    fresh = fetch()
+    if not fresh:
+        open(FAILED, "w").close()
+        return table
+    tmp = f"{CACHE}.{os.getpid()}"
+    with open(tmp, "w") as f:
+        json.dump(fresh, f)
+    os.replace(tmp, CACHE)
+    try:
+        os.remove(FAILED)
+    except OSError:
+        pass
+    return fresh
+
+
+def money(value):
+    if value == 0 or abs(value) >= 1:
+        return f"{value:,.2f}"
+    decimals = 3 - math.floor(math.log10(abs(value)))
+    return f"{value:,.{decimals}f}"
+
+
+def plain(amount):
+    return f"{amount:,.2f}".rstrip("0").rstrip(".")
+
+
+def main():
+    arg = sys.argv[1] if len(sys.argv) > 1 else ""
+    parsed = parse(arg)
+    if not parsed:
+        if not arg.strip():
+            print("$ 500usd · $ 1,200 mxn · $ 50 eur a usd")
+        return
+    amount, words = parsed
+
+    table = load_table()
+    if not table:
+        print("No rates yet: offline, and nothing cached.")
+        return
+    rates = table["rates"]
+
+    try:
+        codes = [resolve(w, rates) for w in words[:2]]
+    except LookupError as unknown:
+        print(f"Don't know {unknown.args[0]}.")
+        return
+    if None in codes:
+        return
+    if not codes:
+        codes = [DEFAULT_FROM]
+    if len(codes) == 1:
+        codes.append(HOME_CURRENCY if codes[0] != HOME_CURRENCY else HOME_FALLBACK)
+    frm, to = codes
+
+    answer = f"{plain(amount)} {frm} = {money(amount * rates[to] / rates[frm])} {to}"
+    age = time.time() - table["fetched"]
+    if age > STALE_AFTER:
+        hours = age / 3600
+        answer += f" (offline, cached {hours / 24:.0f}d ago)" if hours >= 48 else f" (offline, cached {hours:.0f}h ago)"
+    print(answer)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:  # never exit non-zero: Vorssaint would show "script failed"
+        print(f"fx error: {error}")

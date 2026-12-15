@@ -34,22 +34,28 @@ After implementing changes, always run the relevant tests and verify they pass b
 When generating shell commands that include dollar signs, special characters, or status-report fields, escape them carefully or use heredocs/quoting to avoid shell mangling.
 
 # Infrastructure & Environment Notes
-Port-22 timeouts from home were the UniFi gateway IPS (signature "ET SCAN Potential SSH Scan OUTBOUND": 5+ SSH connections in 120s from one host got blocked). Suppressed on 2026-09-04; see `references/home-network.md` in mainframe (Macs). If SSH bursts start timing out again while port 443 works, check that suppression first, not the ISP. SSH-over-443 remains a valid fallback for servers that offer it.
+Port-22 timeouts from home were the UniFi gateway IPS (signature "ET SCAN Potential SSH Scan OUTBOUND": 5+ SSH connections in 120s from one host got blocked). Suppressed on 2026-09-04; see `references/home-network.md` in mainframe (on bahamut). If SSH bursts start timing out again while port 443 works, check that suppression first, not the ISP. SSH-over-443 remains a valid fallback for servers that offer it.
 
 # Linux Servers
-On kraken and hades, the machine's docs and maintenance log are in `~/homelab-docs` (its CLAUDE.md says which files belong to which machine). Read them before changing the machine, and log every change there. Mainframe and its decision log exist only on the Macs.
+On kraken and hades, the machine's docs and maintenance log are in `~/homelab-docs` (its CLAUDE.md says which files belong to which machine). Read them before changing the machine, and log every change there. Mainframe and its decision log exist only on bahamut.
 
 # Mainframe Hub
-Diego's operational repo lives at `~/mainframe/` (Macs only): project status in `projects/<name>/README.md`, the cross-cutting decision log in `decisions/log.md`, shared skills in `.claude/skills/`. Its `CLAUDE.md` has the rules.
+Diego's operational repo is `~/mainframe/` on **bahamut, and only there** (one copy since 2026-12-15): project status in `projects/<name>/README.md`, the cross-cutting decision log in `decisions/log.md`, shared skills in `.claude/skills/`. Its `CLAUDE.md` has the rules. On another Mac, read it with `ssh bahamut`; don't clone it.
 
 Project decisions (PRs, client calls, design or scope choices) go in that project's own repo (e.g. `docs/decisions.md`), NOT the mainframe log. Only log there when a decision reaches beyond the project.
 
-# Remote Sessions (herdr --remote)
-**Assume Diego is sitting at the machine this session runs on.** Occasionally he drives bahamut from his MacBook with `herdr --remote`, but nothing inside a pane tells you that (`HERDR_ENV=1` is set either way), so never infer it.
+# Which Mac You're On
+Check with `scutil --get LocalHostName`. It decides where Diego and his files are.
 
-- Bring up "remote" only when a file he says he just downloaded/saved is genuinely missing on this machine (`No such file`, and `mdfind -name` finds nothing). Then ask in one line whether he's on the MacBook; if so, he copies it to `~/Desktop` on bahamut.
-- `Operation not permitted` / EPERM on `~/Downloads`, `~/Desktop` or Google Drive is NOT a missing file: macOS privacy (TCC) is blocking this session. Usually the herdr server is older than a Ghostty permission change, and only restarting herdr itself fixes it. Meanwhile ask him to drag the file into iCloud Drive, which stays readable.
-- Never suggest copying things to the MacBook, or saving output somewhere because it syncs to the MacBook, unless he asks.
+- **bahamut** (headless, runs the agents and holds all the projects): Diego is almost never sitting at it. He connects from highwind (MacBook, most of the time) or sisyphus (desk) through Rex, so what he just downloaded, his clipboard, his browser and his screen are on that Mac, not here.
+- **sisyphus, highwind:** he's sitting at it. Projects cloned there are separate copies, and so are Claude's notes about them.
+
+Files from him, when the session is on bahamut:
+
+- Desktop and Documents sync between the Macs through iCloud; Downloads doesn't. If a file he mentions isn't here, ask him in one line to put it on his Desktop. It shows up in a few seconds.
+- A file that just arrived, or that iCloud evicted, reads as **empty** or fails with `Resource deadlock avoided` until it's downloaded. If `ls -lO <file>` shows `dataless`, run `brctl download <file>` and wait until the flag is gone before reading it.
+- `Operation not permitted` / EPERM on `~/Downloads`, `~/Desktop` or Google Drive is NOT a missing file: macOS privacy (TCC) is blocking this session. On bahamut the likely cause is a Rex server that was started over SSH instead of by Rex.app. Restarting it ends every session, so ask Diego first. Meanwhile iCloud Drive usually stays readable.
+- Don't copy things to his other Macs, or save output somewhere because it syncs, unless he asks.
 
 # Obsidian
 Diego's personal notes are an Obsidian vault at `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Wolfius Vault/` (plain Markdown, iCloud-synced between Mac Mini and MacBook, not on kraken). It is his reading layer, not a replacement for repo docs. Before writing there, read the `obsidian` skill (`~/.claude/skills/obsidian/SKILL.md`): layout, conventions, what belongs (short dated status, decisions, inventories, pointers) and what doesn't (logs, code, secrets, copies of repo docs). Work on the files directly; there is no Obsidian MCP.
@@ -58,9 +64,9 @@ Diego's personal notes are an Obsidian vault at `~/Library/Mobile Documents/iClo
 Gmail, Google Calendar, Drive, Sheets and Docs are reached through `gwsa`, Diego's local multi-account wrapper around the `gws` CLI. Accounts: `personal` (gmail.com, the default) and `work` (strangepixels.co). Never call `gws` bare: it has no credentials, or the wrong account's. Prefer `gwsa` over the claude.ai Gmail / Calendar / Drive MCP tools unless Diego asks for them. Load the `gwsa` skill (`~/.claude/skills/gwsa/SKILL.md`) before the first call: invocation shape, `--params` vs `--json`, auth errors.
 
 # Slack
-When a session needs to check Slack and does not have Slack MCP tools directly connected (e.g., Antigravity, Codex, pi), shell out to a read-only headless Claude Code (`claude -p`) agent instead. Load the `slack` skill (`~/.agents/skills/slack/SKILL.md`, source in `~/mainframe/.claude/skills/slack/SKILL.md`) for workspace prefixes, exact flags, and safety rules. Never send or modify Slack messages without Diego's explicit approval.
+When a session needs to check Slack and does not have Slack MCP tools directly connected (e.g., Antigravity, Codex, pi), shell out to a read-only headless Claude Code (`claude -p`) agent instead. Load the `slack` skill (on bahamut: `~/mainframe/.claude/skills/slack/SKILL.md`) for workspace prefixes, exact flags, and safety rules. Never send or modify Slack messages without Diego's explicit approval.
 
-# Node Memory Limits (16GB RAM Macs)
+# Node Memory Limits (bahamut and highwind have 16 GB, sisyphus 32)
 Uncapped node worker pools have exhausted swap and forced macOS to suspend apps (2026-08-17: a 9-worker test run used ~13GB). Rules:
 - ALWAYS cap workers on test/build runs: jest/vitest `--maxWorkers=2`, playwright `--workers=2`, or `VITEST_MAX_THREADS=2`.
 - Kill node processes you spawned (dev servers, watchers, workers) when done with them.

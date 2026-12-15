@@ -12,7 +12,7 @@ Every machine gets only the packages it needs: a server doesn't get the dev tool
 | `claude` | Claude Code: global CLAUDE.md, settings, hooks, shared skills, statusline | Macs, servers, ragnarok |
 | `dev` | Node (nvm, pnpm), PHP, localdev, worktrunk, Zed, opencode, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
 | `desktop` | Ghostty, yazi, fonts, video conversion helpers | Macs, ragnarok |
-| `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH | Macs |
+| `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH, `fx` (currency conversion for Vorssaint's Command Bar) | Macs |
 
 ## Machines
 
@@ -31,12 +31,14 @@ Each machine has a folder in `machines/<hostname>/`:
 | hades | backup server, Ubuntu, off-site | shell claude |
 | ragnarok | gaming PC, CachyOS | shell claude desktop |
 
-The repo lives at `~/mainframe/dotfiles` on the Macs and `~/dotfiles` on the Linux boxes.
+The repo lives at `~/dotfiles`, except on bahamut, where it's inside mainframe (`~/mainframe/dotfiles`).
+
+**To move it, unlink first:** `./install.sh --unlink`, move the folder, then `./install.sh --links` from the new place. Moving it first leaves every link broken, and stow then refuses to replace them.
 
 ## Setup
 
 ```bash
-git clone git@github.com:diegomrv/dotfiles.git ~/dotfiles   # ~/mainframe/dotfiles on a Mac
+git clone git@github.com:diegomrv/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh
 ```
@@ -50,7 +52,7 @@ A new machine needs `machines/<hostname>/packages` first (copy the closest one).
 
 `./install.sh --links` does only step 4. Run it after pulling a change that moves or removes files, or after editing a machine's `packages`.
 
-**The Linux boxes update themselves.** kraken, hades and ragnarok list their repos in `AUTOPULL` in `host.zsh`. When you open a shell there, at most once every 12 hours, they fast-forward those repos and relink if a pull added or removed files in one of their packages. Local changes or commits that block a fast-forward just get a warning. `autopull -f` checks right now. The Macs pull by hand.
+**Every machine except bahamut updates itself.** They list their repos in `AUTOPULL` in `host.zsh`. When you open a shell there, at most once every 12 hours, they fast-forward those repos and relink if a pull added or removed files in one of their packages. Local changes or commits that block a fast-forward just get a warning. `autopull -f` checks right now. On bahamut, where most changes are made, pull by hand.
 
 After setup: copy `~/.ssh/id_ed25519` and `~/.ssh/id_rsa` from another Mac (`scp -p`, then `chmod 600`; the Macs use on-disk keys, not the 1Password SSH agent), `gh auth login`, and put secrets in `~/.zshrc.local`.
 
