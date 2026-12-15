@@ -97,7 +97,6 @@ cask "gcloud-cli"
 # Apps
 cask "1password"
 cask "bambu-studio"
-cask "chatgpt"
 cask "claude-duet"
 cask "cleanshot"
 cask "dockdoor"
