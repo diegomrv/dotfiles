@@ -95,8 +95,6 @@ cask "codex"
 cask "gcloud-cli"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
-# Open-source software for live streaming and screen recording
-cask "obs"
 uv "terrahour"
 npm "@llamaindex/liteparse"
 npm "@posthog/cli"

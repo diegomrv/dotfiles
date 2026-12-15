@@ -117,6 +117,7 @@ cask "readdle-spark"
 cask "slack"
 cask "steam"
 cask "steipete/tap/codexbar", trusted: true
+cask "tableplus"
 cask "tailscale-app"
 cask "telegram"
 cask "ticktick"
