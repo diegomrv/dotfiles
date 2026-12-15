@@ -183,6 +183,8 @@ install_tools() {
     set +u
     source "$HOME/.nvm/nvm.sh"
     nvm install --lts
+    # Node 25+ no longer ships corepack
+    have corepack || npm install -g corepack
     corepack enable pnpm
     set -u
   fi
