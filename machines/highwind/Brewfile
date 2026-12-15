@@ -153,8 +153,6 @@ cask "numi"
 cask "obs"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Open source virtual/remote desktop application
-cask "rustdesk"
 # Native GUI tool for relational databases
 cask "tableplus"
 # Messaging app with a focus on speed and security
