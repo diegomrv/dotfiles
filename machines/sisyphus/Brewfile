@@ -1,15 +1,15 @@
-# sisyphus: main desktop. Started from bahamut's list, minus server-side and voxl build pieces.
-# npm globals are left out on purpose: on a new Mac this runs before install.sh sets up nvm.
-# Afterwards: npm i -g portless @posthog/cli
+# sisyphus: main desktop. CLI tools from bahamut's list minus server-side and voxl build pieces;
+# apps are the ones Diego picked on 2026-12-15.
+# Not here: npm globals (on a new Mac this runs before install.sh sets up nvm: npm i -g portless @posthog/cli),
+# App Store apps (Discrete, Folder Preview), and apps without a cask (Rex, Noject, OBSBOT Center, qccbar).
+# caddy and php@8.4 don't start from here: localdev's install.sh configures and starts them.
 tap "shopify/shopify"
 tap "steipete/tap"
-tap "typewhisper/tap"
 tap "westpoint-io/dustoff"
-tap "xykong/tap"
 # Browser automation CLI for AI agents
 brew "agent-browser"
 # Powerful, enterprise-ready, open source web server with automatic HTTPS
-brew "caddy", restart_service: :changed
+brew "caddy"
 # Cloudflare Tunnel client (formerly Argo Tunnel)
 brew "cloudflared"
 # Dependency Manager for PHP
@@ -55,7 +55,7 @@ brew "oh-my-posh"
 # General-purpose scripting language
 brew "php"
 # General-purpose scripting language (localdev php-fpm + CLI)
-brew "php@8.4", restart_service: :changed
+brew "php@8.4"
 # Rsync for cloud storage
 brew "rclone"
 # Persistent key-value database, with built-in net interface
@@ -88,46 +88,39 @@ brew "westpoint-io/dustoff/dustoff", trusted: true
 cask "android-platform-tools"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
-# Menu bar usage monitor for Codex and Claude
-cask "steipete/tap/codexbar", trusted: true
-# Window peeking utility app
-cask "dockdoor"
-# Collaborative team software
-cask "figma"
-# Web browser
-cask "firefox"
-# Markdown previews in Finder QuickLook with diagrams and math
-cask "xykong/tap/flux-markdown", trusted: true
 # Nerd Fonts (prompt and terminal icons)
 cask "font-hack-nerd-font"
 cask "font-symbols-only-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
-# Terminal emulator that uses platform-native UI and GPU acceleration
+
+# Apps
+cask "1password"
+cask "bambu-studio"
+cask "chatgpt"
+cask "claude-duet"
+cask "cleanshot"
+cask "dockdoor"
+cask "elgato-stream-deck"
+cask "elgato-wave-link"
+cask "figma"
 cask "ghostty"
-# AI-powered notepad for meetings
+cask "google-chrome"
 cask "granola"
-# Free and open-source media player
 cask "iina"
-# Trims video and audio files losslessly
-cask "losslesscut"
-# Smooths scrolling and set mouse scroll directions independently
+cask "imageoptim"
 cask "mos"
-# Calculator and converter application
+cask "notion-calendar"
 cask "numi"
-# Open-source software for live streaming and screen recording
-cask "obs"
-# Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Native GUI tool for relational databases
-cask "tableplus"
-# Messaging app with a focus on speed and security
+cask "plaud"
+cask "readdle-spark"
+cask "slack"
+cask "steam"
+cask "steipete/tap/codexbar", trusted: true
+cask "tailscale-app"
 cask "telegram"
-# To-do & task list manager
 cask "ticktick"
-# Speech-to-text and AI text processing
-cask "typewhisper/tap/typewhisper", trusted: true
-# System tools and Command Bar
 cask "vorssaint"
-# Code editor
+cask "whatsapp"
 cask "zed"
