@@ -1,0 +1,133 @@
+# sisyphus: main desktop. Started from bahamut's list, minus server-side and voxl build pieces.
+# npm globals are left out on purpose: on a new Mac this runs before install.sh sets up nvm.
+# Afterwards: npm i -g portless @posthog/cli
+tap "shopify/shopify"
+tap "steipete/tap"
+tap "typewhisper/tap"
+tap "westpoint-io/dustoff"
+tap "xykong/tap"
+# Browser automation CLI for AI agents
+brew "agent-browser"
+# Powerful, enterprise-ready, open source web server with automatic HTTPS
+brew "caddy", restart_service: :changed
+# Cloudflare Tunnel client (formerly Argo Tunnel)
+brew "cloudflared"
+# Dependency Manager for PHP
+brew "composer"
+# Lightweight DNS forwarder and DHCP server (localdev: *.test; root service, sudo brew services)
+brew "dnsmasq"
+# Command-line tool for DigitalOcean
+brew "doctl"
+# More intuitive version of du in rust
+brew "dust"
+# Modern, maintained replacement for ls
+brew "eza"
+# Like neofetch, but much faster because written mostly in C
+brew "fastfetch"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# Image format providing lossless and lossy compression for web images
+brew "webp"
+# GitHub command-line tool
+brew "gh"
+# GIF image/animation creator/editor
+brew "gifsicle"
+# Distributed revision control system
+brew "git"
+# CLI for Drive, Gmail, Calendar, Sheets, Docs, Chat, Admin, and more
+brew "googleworkspace-cli"
+# Agent multiplexer that lives in your terminal
+brew "herdr"
+# Tools and libraries to manipulate images (for the imagick PECL extension)
+brew "imagemagick"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Deep clean and optimize your Mac
+brew "mole"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
+# Prompt theme engine for any shell
+brew "oh-my-posh"
+# General-purpose scripting language
+brew "php"
+# General-purpose scripting language (localdev php-fpm + CLI)
+brew "php@8.4", restart_service: :changed
+# Rsync for cloud storage
+brew "rclone"
+# Persistent key-value database, with built-in net interface
+brew "redis", restart_service: :changed
+# Safe, concurrent, practical language
+brew "rust"
+# Recursively search directories for a regex pattern
+brew "ripgrep"
+# Organize software neatly under a single directory tree (e.g. /usr/local)
+brew "stow"
+# Extremely fast Python package installer and resolver, written in Rust
+brew "uv"
+# Command-line interface for WordPress
+brew "wp-cli"
+# Blazing fast terminal file manager written in Rust, based on async I/O
+brew "yazi"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Additional completion definitions for zsh
+brew "zsh-completions"
+# Fish shell like syntax highlighting for zsh
+brew "zsh-syntax-highlighting"
+# A CLI tool to build for the Shopify platform
+brew "shopify/shopify/shopify-cli", trusted: true
+# Find and remove JS/TS build artifacts wasting disk space
+brew "westpoint-io/dustoff/dustoff", trusted: true
+# Android SDK component
+cask "android-platform-tools"
+# OpenAI's coding agent that runs in your terminal
+cask "codex"
+# Menu bar usage monitor for Codex and Claude
+cask "steipete/tap/codexbar", trusted: true
+# Window peeking utility app
+cask "dockdoor"
+# Collaborative team software
+cask "figma"
+# Web browser
+cask "firefox"
+# Markdown previews in Finder QuickLook with diagrams and math
+cask "xykong/tap/flux-markdown", trusted: true
+# Nerd Fonts (prompt and terminal icons)
+cask "font-hack-nerd-font"
+cask "font-symbols-only-nerd-font"
+# Set of tools to manage resources and applications hosted on Google Cloud
+cask "gcloud-cli"
+# Terminal emulator that uses platform-native UI and GPU acceleration
+cask "ghostty"
+# AI-powered notepad for meetings
+cask "granola"
+# Free and open-source media player
+cask "iina"
+# Trims video and audio files losslessly
+cask "losslesscut"
+# Smooths scrolling and set mouse scroll directions independently
+cask "mos"
+# Calculator and converter application
+cask "numi"
+# Open-source software for live streaming and screen recording
+cask "obs"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
+# Native GUI tool for relational databases
+cask "tableplus"
+# Messaging app with a focus on speed and security
+cask "telegram"
+# To-do & task list manager
+cask "ticktick"
+# Speech-to-text and AI text processing
+cask "typewhisper/tap/typewhisper", trusted: true
+# System tools and Command Bar
+cask "vorssaint"
+# Code editor
+cask "zed"

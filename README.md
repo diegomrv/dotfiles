@@ -24,7 +24,8 @@ Each machine has a folder in `machines/<hostname>/`:
 
 | Machine | What it is | Packages |
 |---|---|---|
-| bahamut | Mac mini M4, home | shell claude dev desktop macos |
+| sisyphus | Mac mini M6, home, main desktop | shell claude dev desktop macos |
+| bahamut | Mac mini M4, home, headless dev box | shell claude dev desktop macos |
 | highwind | MacBook | shell claude dev desktop macos |
 | kraken | homelab server, Ubuntu | shell claude |
 | hades | backup server, Ubuntu, off-site | shell claude |

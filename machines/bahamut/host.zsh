@@ -1,5 +1,4 @@
-# Machine-specific zsh config for bahamut (Mac mini -- home / primary)
+# Machine-specific zsh config for bahamut (Mac mini M4 -- home, headless dev box)
 # Tracked in git. NON-SECRET config only -- secrets go in ~/.zshrc.local
 
-# Named directory shortcut for the Dock NVMe SSD (use ~dock)
-hash -d dock=/Volumes/Dock
+# (nothing machine-specific: the Dock SSD and its ~dock shortcut moved to sisyphus)
