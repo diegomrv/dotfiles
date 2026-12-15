@@ -1,9 +1,6 @@
 tap "shopify/shopify"
-tap "steipete/tap"
 tap "typesense/tap", trusted: true
-tap "typewhisper/tap"
 tap "westpoint-io/dustoff"
-tap "xykong/tap"
 # Browser automation CLI for AI agents
 brew "agent-browser"
 # Powerful, enterprise-ready, open source web server with automatic HTTPS
@@ -94,40 +91,12 @@ brew "westpoint-io/dustoff/dustoff", trusted: true
 cask "android-platform-tools"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
-# Menu bar usage monitor for Codex and Claude
-cask "steipete/tap/codexbar", trusted: true
-# Window peeking utility app
-cask "dockdoor"
-# Web browser
-cask "firefox"
-# Markdown previews in Finder QuickLook with diagrams and math
-cask "xykong/tap/flux-markdown", trusted: true
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
-# AI-powered notepad for meetings
-cask "granola"
-# Free and open-source media player
-cask "iina"
-# Trims video and audio files losslessly
-cask "losslesscut"
-# Smooths scrolling and set mouse scroll directions independently
-cask "mos"
-# Calculator and converter application
-cask "numi"
 # Open-source software for live streaming and screen recording
 cask "obs"
-# Knowledge base that works on top of a local folder of plain text Markdown files
-cask "obsidian"
-# Open source virtual/remote desktop application
-cask "rustdesk"
-# Messaging app with a focus on speed and security
-cask "telegram"
-# To-do & task list manager
-cask "ticktick"
-# Speech-to-text and AI text processing
-cask "typewhisper/tap/typewhisper", trusted: true
 uv "terrahour"
 npm "@llamaindex/liteparse"
 npm "@posthog/cli"
