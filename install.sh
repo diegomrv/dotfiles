@@ -128,6 +128,9 @@ install_tools() {
     brew_shellenv
     echo "=== Homebrew packages from machines/$HOST_NAME/Brewfile ==="
     brew bundle --file="$MACHINE/Brewfile"
+    # A fresh Homebrew leaves share/ group-writable, and zsh's compinit then stops
+    # every new shell to ask about "insecure directories"
+    chmod g-w "$(brew --prefix)/share"
   fi
 
   # Linux machines use their distro's packages; Homebrew is for the Macs
