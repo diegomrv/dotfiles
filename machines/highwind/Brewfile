@@ -3,7 +3,6 @@ tap "run-llama/liteparse"
 tap "shopify/shopify"
 tap "steipete/tap", trusted: { casks: ["codexbar"] }
 tap "typewhisper/tap"
-tap "xykong/tap", trusted: true
 # Browser automation CLI for AI agents
 brew "agent-browser"
 # Codec library for encoding and decoding AV1 video streams
@@ -130,8 +129,6 @@ cask "codexbar"
 cask "figma"
 # Web browser
 cask "firefox"
-# Markdown previews in Finder QuickLook with diagrams and math
-cask "xykong/tap/flux-markdown", trusted: true
 cask "font-hack-nerd-font"
 cask "font-symbols-only-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
