@@ -1,6 +1,5 @@
 tap "shopify/shopify"
 tap "typesense/tap", trusted: true
-tap "westpoint-io/dustoff"
 # Browser automation CLI for AI agents
 brew "agent-browser"
 # Powerful, enterprise-ready, open source web server with automatic HTTPS
@@ -27,6 +26,8 @@ brew "fd"
 brew "ffmpeg"
 # Command-line fuzzy finder written in Go
 brew "fzf"
+# PHP's mongodb extension (pecl build) and gcloud link to this version
+brew "openssl@3"
 # Image format providing lossless and lossy compression for web images
 brew "webp"
 # GitHub command-line tool
@@ -87,8 +88,6 @@ brew "zsh-syntax-highlighting"
 brew "shopify/shopify/shopify-cli", trusted: true
 # Search Engine; Open Source, Lightning fast, In-Memory, Typo Tolerant
 brew "typesense/tap/typesense-server@30.2"
-# Find and remove JS/TS build artifacts wasting disk space
-brew "westpoint-io/dustoff/dustoff", trusted: true
 # Android SDK component
 cask "android-platform-tools"
 # OpenAI's coding agent that runs in your terminal

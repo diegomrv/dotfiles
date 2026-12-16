@@ -3,7 +3,6 @@ tap "run-llama/liteparse"
 tap "shopify/shopify"
 tap "steipete/tap", trusted: { casks: ["codexbar"] }
 tap "typewhisper/tap"
-tap "westpoint-io/dustoff"
 tap "xykong/tap", trusted: true
 # Browser automation CLI for AI agents
 brew "agent-browser"
@@ -119,8 +118,6 @@ brew "jandedobbeleer/oh-my-posh/oh-my-posh", trusted: true
 brew "run-llama/liteparse/llamaindex-liteparse", trusted: true
 # A CLI tool to build for the Shopify platform
 brew "shopify/shopify/shopify-cli", trusted: true
-# Find and remove JS/TS build artifacts wasting disk space
-brew "westpoint-io/dustoff/dustoff", trusted: true
 # Command-line interface for 1Password
 cask "1password-cli"
 # Android SDK component

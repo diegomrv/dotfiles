@@ -5,7 +5,6 @@
 # caddy and php@8.4 don't start from here: localdev's install.sh configures and starts them.
 tap "shopify/shopify"
 tap "steipete/tap"
-tap "westpoint-io/dustoff"
 # Browser automation CLI for AI agents
 brew "agent-browser"
 # Powerful, enterprise-ready, open source web server with automatic HTTPS
@@ -82,8 +81,6 @@ brew "zsh-completions"
 brew "zsh-syntax-highlighting"
 # A CLI tool to build for the Shopify platform
 brew "shopify/shopify/shopify-cli", trusted: true
-# Find and remove JS/TS build artifacts wasting disk space
-brew "westpoint-io/dustoff/dustoff", trusted: true
 # Android SDK component
 cask "android-platform-tools"
 # OpenAI's coding agent that runs in your terminal
