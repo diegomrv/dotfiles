@@ -10,7 +10,7 @@ Every machine gets only the packages it needs: a server doesn't get the dev tool
 |---|---|---|
 | `shell` | zsh, aliases, Oh My Posh prompt, git, gh, nvim, vim, fastfetch, herdr | everyone |
 | `claude` | Claude Code: global CLAUDE.md, settings, hooks, shared skills, statusline | Macs, servers, ragnarok |
-| `dev` | Node (nvm, pnpm), PHP, localdev, worktrunk, Zed, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
+| `dev` | Node (fnm, pnpm), PHP, localdev, worktrunk, Zed, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
 | `desktop` | Ghostty, yazi, fonts, video conversion helpers | Macs, ragnarok |
 | `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH, `fx` (currency conversion for Vorssaint's Command Bar), `ask-secret` (agents open a Rex pane where Diego pastes a secret straight into its file or Keychain item) | Macs |
 
@@ -47,7 +47,7 @@ A new machine needs `machines/<hostname>/packages` first (copy the closest one).
 
 1. Installs Homebrew and the machine's Brewfile, or its `apt` list, whichever it has
 2. Installs zsh and stow if missing, makes zsh the login shell. Links `fdfind` to `fd` (Ubuntu's name), and installs oh-my-posh and herdr into `~/.local/bin` from upstream if no package manager provided them
-3. Installs Claude Code (if `claude` is listed), and nvm + Node LTS + pnpm (if `dev` is listed)
+3. Installs Claude Code (if `claude` is listed), and Node LTS through fnm + pnpm (if `dev` is listed)
 4. Removes every old link into the repo, then links the listed packages. Files in the way go to `~/.dotfiles-backup/<timestamp>/`. Also points git at `.githooks/` (see Agent instructions)
 
 `./install.sh --links` does only step 4. Run it after pulling a change that moves or removes files, or after editing a machine's `packages`.

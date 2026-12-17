@@ -34,34 +34,28 @@ unset _d
 # gcloud/gsutil/bq tab completion (brew cask gcloud-cli). Needs compinit, which .zshrc ran already.
 [[ -f "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.zsh.inc" ]] && source "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.zsh.inc"
 
-# nvm, plus switching Node versions on cd to follow .nvmrc
-export NVM_DIR="$HOME/.nvm"
-if [[ -s "$NVM_DIR/nvm.sh" ]]; then
-  source "$NVM_DIR/nvm.sh"
-  [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+# Node versions: fnm (Brewfile), which replaced nvm on 2026-12-17. On every cd: inside a
+# folder with .nvmrc or .node-version (here or above), use that version and install it if
+# missing; anywhere else, go back to the default. Same as the old nvm hook, minus its 0.2 s
+# per shell. package.json "engines" is ignored, as nvm did.
+if command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --shell zsh --version-file-strategy=recursive --resolve-engines=false)"
 
-  load-nvmrc() {
-    local nvmrc_path
-    nvmrc_path="$(nvm_find_nvmrc)"
-
-    if [ -n "$nvmrc_path" ]; then
-      local nvmrc_node_version
-      nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
-
-      if [ "$nvmrc_node_version" = "N/A" ]; then
-        nvm install
-      elif [ "$nvmrc_node_version" != "$(nvm version)" ]; then
-        nvm use
+  _fnm_follow_dir() {
+    local d=$PWD
+    while [[ -n $d ]]; do
+      if [[ -f $d/.nvmrc || -f $d/.node-version ]]; then
+        fnm use --install-if-missing --silent-if-unchanged
+        return
       fi
-    elif [ -n "$(PWD=$OLDPWD nvm_find_nvmrc)" ] && [ "$(nvm version)" != "$(nvm version default)" ]; then
-      echo "Reverting to nvm default version"
-      nvm use default
-    fi
+      d=${d%/*}
+    done
+    fnm use default --silent-if-unchanged
   }
 
   autoload -U add-zsh-hook
-  add-zsh-hook chpwd load-nvmrc
-  load-nvmrc
+  add-zsh-hook chpwd _fnm_follow_dir
+  _fnm_follow_dir
 fi
 
 # worktrunk's shell hook; skipped for localdev's own `wt` (~/projects/code/localdev)

@@ -177,19 +177,17 @@ install_tools() {
     curl -fsSL https://claude.ai/install.sh | bash
   fi
 
-  # Node for dev machines: nvm (PROFILE=/dev/null keeps its installer out of
-  # .zshrc; dev.zsh loads it), the LTS release, and pnpm through corepack
-  if uses dev && [[ ! -d "$HOME/.nvm" ]]; then
-    echo "=== Installing nvm + Node LTS + pnpm ==="
-    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | PROFILE=/dev/null bash
-    # nvm.sh trips over set -u
-    set +u
-    source "$HOME/.nvm/nvm.sh"
-    nvm install --lts
+  # Node for dev machines: fnm (from the Brewfile; dev.zsh loads it), the LTS
+  # release as the default (fnm makes the first install the default), and pnpm
+  # through corepack
+  if uses dev && have fnm && ! fnm list 2>/dev/null | grep -q default; then
+    echo "=== Installing Node LTS + pnpm (fnm) ==="
+    fnm install --lts
+    eval "$(fnm env --shell bash)"
+    fnm use default
     # Node 25+ no longer ships corepack
     have corepack || npm install -g corepack
     corepack enable pnpm
-    set -u
   fi
 }
 
