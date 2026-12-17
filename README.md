@@ -10,7 +10,7 @@ Every machine gets only the packages it needs: a server doesn't get the dev tool
 |---|---|---|
 | `shell` | zsh, aliases, Oh My Posh prompt, git, gh, nvim, vim, fastfetch, herdr | everyone |
 | `claude` | Claude Code: global CLAUDE.md, settings, hooks, shared skills, statusline | Macs, servers, ragnarok |
-| `dev` | Node (nvm, pnpm), PHP, localdev, worktrunk, Zed, opencode, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
+| `dev` | Node (nvm, pnpm), PHP, localdev, worktrunk, Zed, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
 | `desktop` | Ghostty, yazi, fonts, video conversion helpers | Macs, ragnarok |
 | `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH, `fx` (currency conversion for Vorssaint's Command Bar) | Macs |
 
