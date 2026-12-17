@@ -100,14 +100,14 @@ Verified 2026-10-28 on 0.40.0 (bahamut): with the displays asleep, every `screen
 - `AGENT_BROWSER_DEFAULT_TIMEOUT` doesn't help (seen on 0.38.1): changing it relaunches a blank browser, and you get `✓ Screenshot saved` with a tiny 1280x577 file.
 
 # Desktop Automation
-Use the `agent-desktop` CLI to see and operate native Mac apps (Finder, System Settings, any desktop app). The built-in computer-use MCP is turned off. Websites still go through `agent-browser`. Installed on bahamut only (npm global under nvm): if `command -v agent-desktop` finds nothing, say so instead of installing it. To only *look* at a Mac's screen (from any machine, no TCC grant needed in the session), use the `voxl` skill instead.
+Use the `agent-desktop` CLI to see and operate native Mac apps (Finder, System Settings, any desktop app). The built-in computer-use MCP is turned off. Websites still go through `agent-browser`. Installed on bahamut only (npm global under fnm Node 24): if `command -v agent-desktop` finds nothing, say so instead of installing it. To only *look* at a Mac's screen (from any machine, no TCC grant needed in the session), use the `voxl` skill instead.
 
 - First run in a session: `agent-desktop skills get desktop` and `agent-desktop skills get platform`, and follow them.
 - The loop: `snapshot --app <App> -i`, act on a ref from that snapshot, snapshot again to verify. Refs belong to their snapshot; on `STALE_REF` take a new one.
 - It drives Diego's real apps, not a sandbox. Reading (snapshot, screenshot, list-apps, list-windows) is fine; ask before anything that sends, deletes, submits or changes settings.
 - Stay headless (the default). Never pass `--headed` unless Diego asks: it moves the real pointer and takes focus.
 - Snapshots, screenshots and clipboard reads can hold private screen content. Keep them in the scratchpad, never in a repo.
-- `PERM_DENIED`: run `agent-desktop permissions`. Sessions here run in the herdr TUI, so macOS attributes a pane to whatever started the herdr server. Ghostty and `herdr` hold the Accessibility and Screen Recording grants, but a server started over SSH gets attributed to `sshd-keygen-wrapper` and stays denied (bahamut, 2026-11-06). Diagnose with `/usr/bin/log show --last 5m --predicate 'process == "tccd" AND eventMessage CONTAINS "AUTHREQ_ATTRIBUTION"'`. Likely fix, not confirmed yet: restart the server from a local Ghostty shell. That kills its panes, so ask Diego first.
+- `PERM_DENIED`: run `agent-desktop permissions`. Sessions here run in Rex, so macOS attributes a pane to whatever started the Rex server. A Rex server started over SSH gets attributed to `sshd-keygen-wrapper` and stays denied (no Accessibility or Screen Recording grants). Diagnose with `/usr/bin/log show --last 5m --predicate 'process == "tccd" AND eventMessage CONTAINS "AUTHREQ_ATTRIBUTION"'`. Keep the local Rex.app running on bahamut; restarting the server kills its panes, so ask Diego first.
 
 <posthog>
 ## PostHog

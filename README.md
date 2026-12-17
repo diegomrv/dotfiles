@@ -10,7 +10,7 @@ Every machine gets only the packages it needs: a server doesn't get the dev tool
 |---|---|---|
 | `shell` | zsh, aliases, Oh My Posh prompt, git, gh, nvim, vim, fastfetch, herdr | everyone |
 | `claude` | Claude Code: global CLAUDE.md, settings, hooks, shared skills, statusline | Macs, servers, ragnarok |
-| `dev` | Node (fnm, pnpm), PHP, localdev, worktrunk, Zed, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
+| `dev` | Node (fnm, pnpm), PHP, localdev, worktrunk, Zed, workstation rules + skills for Claude, global `AGENTS.md` for Codex and Antigravity (`skills.json` + statusline) | Macs |
 | `desktop` | Ghostty, yazi, fonts, video conversion helpers | Macs, ragnarok |
 | `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH, `fx` (currency conversion for Vorssaint's Command Bar), `ask-secret` (agents open a Rex pane where Diego pastes a secret straight into its file or Keychain item) | Macs |
 
@@ -69,11 +69,11 @@ brewdiff bahamut kraken
 
 ## Agent instructions
 
-Claude Code and Codex get the same rules from one source:
+Claude Code, Codex and Antigravity get the same rules from one source:
 
 - `claude/.claude/CLAUDE.md`: every machine. `dev/.claude/rules/workstation.md`: Mac-only (mainframe, Obsidian, gwsa, agent-browser)
-- `dev/.codex/AGENTS.md` (linked to `~/.codex/AGENTS.md`) is **generated** from those two plus a Codex-only tail, by `./build-codex-agents.sh`. Codex can't import files, hence the build
-- The `.githooks/pre-commit` hook rebuilds and stages it on every commit, so edit the sources, never the output
+- `dev/.codex/AGENTS.md` (`~/.codex/AGENTS.md`) and `dev/.gemini/config/AGENTS.md` (`~/.gemini/config/AGENTS.md`) are **generated** from those two by `./build-codex-agents.sh` (Codex also gets a PostHog tail; Antigravity loads global skills from `~/.claude/skills` via `dev/.gemini/config/skills.json`)
+- The `.githooks/pre-commit` hook rebuilds and stages both on every commit, so edit the sources, never the outputs
 
 ## Adding things
 
