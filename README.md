@@ -12,7 +12,7 @@ Every machine gets only the packages it needs: a server doesn't get the dev tool
 | `claude` | Claude Code: global CLAUDE.md, settings, hooks, shared skills, statusline | Macs, servers, ragnarok |
 | `dev` | Node (nvm, pnpm), PHP, localdev, worktrunk, Zed, workstation rules + skills for Claude, Codex's global `AGENTS.md` | Macs |
 | `desktop` | Ghostty, yazi, fonts, video conversion helpers | Macs, ragnarok |
-| `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH, `fx` (currency conversion for Vorssaint's Command Bar) | Macs |
+| `macos` | CodexBar, 1Password SSH agent config (unused: the Macs use on-disk keys since 2026-12-08), keychain unlock over SSH, `fx` (currency conversion for Vorssaint's Command Bar), `ask-secret` (agents open a Rex pane where Diego pastes a secret straight into its file or Keychain item) | Macs |
 
 ## Machines
 

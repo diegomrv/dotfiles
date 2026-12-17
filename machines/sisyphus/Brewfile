@@ -37,6 +37,8 @@ brew "gh"
 brew "gifsicle"
 # Distributed revision control system
 brew "git"
+# Render markdown on the CLI
+brew "glow"
 # CLI for Drive, Gmail, Calendar, Sheets, Docs, Chat, Admin, and more
 brew "googleworkspace-cli"
 # Agent multiplexer that lives in your terminal

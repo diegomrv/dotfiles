@@ -57,6 +57,16 @@ Files from him, when the session is on bahamut:
 - `Operation not permitted` / EPERM on `~/Downloads`, `~/Desktop` or Google Drive is NOT a missing file: macOS privacy (TCC) is blocking this session. On bahamut the likely cause is a Rex server that was started over SSH instead of by Rex.app. Restarting it ends every session, so ask Diego first. Meanwhile iCloud Drive usually stays readable.
 - Don't copy things to his other Macs, or save output somewhere because it syncs, unless he asks.
 
+# Rex Panes
+Agent sessions on every Mac run inside Rex, so `$REX_BLOCK` is set and `rex` is on PATH (commands: the `rex` skill). A pane beside yours shows up on the screen Diego is looking at, on whichever Mac he is. Reach for one without being asked when:
+
+- **He has to type something you shouldn't see or can't send.** A secret, token or password: `ask-secret --hint "what it is and where to find it" TARGET`, where TARGET is `env:FILE:KEY`, `keychain:SERVICE` or `file:PATH` (`ask-secret --help`). `sudo`, an interactive login (`gh auth login`, `wrangler login`) or any other prompt that needs a TTY: run the command itself in a pane, `rex split -b "$REX_BLOCK" --split=below --ratio 30 --label WHAT --wait -- CMD`. Never ask for a secret in chat, and don't tell him to run something with `!` or in another tab. Both wait for him, so run them in the background or with a 10-minute timeout, and say in one line what the pane wants. Never put a secret on the `rex` command line or in `--env` (Rex saves both), and don't `rex capture` a pane he typed a secret into.
+- **There's something long for him to read** (a plan, a report, a README): `rex split -b "$REX_BLOCK" --split=right --ratio 45 --focus=false -- glow -t FILE`, not a wall of chat. `q` closes it.
+- **There's a link, a localhost page, a PDF or an image for him:** `rex open URL|FILE` opens it on the Mac he's at (a localhost URL gets forwarded there). Plain `open` on bahamut lands on a screen nobody watches.
+- **He has to pick from a long list:** `fzf` in a pane with `--wait`, writing the choice to a scratch file you then read.
+
+Close the panes you opened once they're done. None of this applies when `$REX_BLOCK` isn't set (plain SSH, cron) or when you run headless (`claude -p`, `codex exec`): nobody is watching, even if you inherited `$REX_BLOCK`.
+
 # Obsidian
 Diego's personal notes are an Obsidian vault at `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Wolfius Vault/` (plain Markdown, iCloud-synced between Mac Mini and MacBook, not on kraken). It is his reading layer, not a replacement for repo docs. Before writing there, read the `obsidian` skill (`~/.claude/skills/obsidian/SKILL.md`): layout, conventions, what belongs (short dated status, decisions, inventories, pointers) and what doesn't (logs, code, secrets, copies of repo docs). Work on the files directly; there is no Obsidian MCP.
 
