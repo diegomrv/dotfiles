@@ -19,7 +19,8 @@ Every machine gets only the packages it needs: a server doesn't get the dev tool
 Each machine has a folder in `machines/<hostname>/`:
 
 - `packages`: which packages to link
-- `Brewfile` or `apt`: the machine's tools. Homebrew on the Macs; Linux uses its own package manager (hades: `apt` list; ragnarok: pacman, not listed). kraken stays on Homebrew until it moves to Ubuntu 26.04: 24.04's apt is too old (fzf, neovim, Node) or missing things (fastfetch)
+- `Brewfile` or `apt`: the machine's tools. Homebrew on the Macs; Linux uses its own package manager (hades and kraken: `apt` list; ragnarok: pacman, not listed)
+- `npm`: global npm packages, for a machine on its distro's Node (kraken: agent-browser). They go to `~/.local`
 - `host.zsh`: shell config for that machine only, sourced straight from the repo
 
 | Machine | What it is | Packages |
@@ -62,7 +63,7 @@ After setup: copy `~/.ssh/id_ed25519` and `~/.ssh/id_rsa` from another Mac (`scp
 brewsave             # write this machine's installed packages to its Brewfile
 brewinstall          # install from this machine's Brewfile
 brewdiff             # what bahamut has that highwind doesn't
-brewdiff bahamut kraken
+brewdiff bahamut sisyphus
 ```
 
 `brew bundle` never uninstalls. To remove what's no longer listed: `brew bundle cleanup --file=machines/<host>/Brewfile --force`.

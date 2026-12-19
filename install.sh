@@ -1,8 +1,9 @@
 #!/bin/bash
 # Set up this machine from machines/<hostname>/:
 #   packages   which stow packages to link (shell, claude, dev, desktop, macos)
-#   Brewfile   Homebrew packages (Macs, kraken); machines without one skip Homebrew
-#   apt        Ubuntu packages, one per line (hades)
+#   Brewfile   Homebrew packages (Macs); machines without one skip Homebrew
+#   apt        Ubuntu packages, one per line (hades, kraken)
+#   npm        global npm packages, one per line, for machines on their distro's Node (kraken)
 #   host.zsh   machine-only shell config, sourced by .zshrc straight from the repo
 #
 #   ./install.sh            install tools, then link
@@ -18,7 +19,7 @@ MODE="${1:-all}"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# One item per line, comments and blank lines dropped (packages, apt)
+# One item per line, comments and blank lines dropped (packages, apt, npm)
 read_list() {
   local line
   while IFS= read -r line; do
@@ -134,7 +135,6 @@ install_tools() {
   fi
 
   # Linux machines use their distro's packages; Homebrew is for the Macs
-  # (and kraken, until it moves to an Ubuntu whose apt has recent enough tools)
   if [[ -f "$MACHINE/apt" ]]; then
     echo "=== apt packages from machines/$HOST_NAME/apt ==="
     sudo apt-get update -q
@@ -170,6 +170,14 @@ install_tools() {
   if ! have herdr && [[ ! -x "$HOME/.local/bin/herdr" ]]; then
     echo "=== Installing herdr ==="
     curl -fsSL https://herdr.dev/install.sh | sh
+  fi
+
+  # Global npm packages on a distro's Node. Its global prefix (/usr) needs root,
+  # so they go to ~/.local instead (bin is already on PATH); this writes ~/.npmrc
+  if [[ -f "$MACHINE/npm" ]] && have npm; then
+    echo "=== npm packages from machines/$HOST_NAME/npm ==="
+    [[ -w "$(npm prefix -g)" ]] || npm config set prefix "$HOME/.local"
+    npm install -g $(read_list "$MACHINE/npm")
   fi
 
   if uses claude && ! have claude && [[ ! -x "$HOME/.local/bin/claude" ]]; then

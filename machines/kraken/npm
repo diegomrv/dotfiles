@@ -1,0 +1,2 @@
+# Global npm packages for kraken. ./install.sh installs them into ~/.local (apt's Node).
+agent-browser   # visual checks of self-hosted pages (homelab-docs kraken/README.md)

@@ -1,4 +1,4 @@
-# Machine-specific zsh config for kraken (homelab server -- Ubuntu 24.04, headless)
+# Machine-specific zsh config for kraken (homelab server -- Ubuntu 26.04, headless)
 # Tracked in git. NON-SECRET config only -- secrets go in ~/.zshrc.local
 
 # Named directory shortcuts for the media drive (use ~media, ~dockerdata)
