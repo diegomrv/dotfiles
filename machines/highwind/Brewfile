@@ -2,7 +2,6 @@ tap "jandedobbeleer/oh-my-posh"
 tap "run-llama/liteparse"
 tap "shopify/shopify"
 tap "steipete/tap", trusted: { casks: ["codexbar"] }
-tap "typewhisper/tap"
 # Browser automation CLI for AI agents
 brew "agent-browser"
 # Codec library for encoding and decoding AV1 video streams
@@ -157,8 +156,6 @@ cask "tableplus"
 cask "telegram"
 # To-do & task list manager
 cask "ticktick"
-# Speech-to-text and AI text processing
-cask "typewhisper/tap/typewhisper", trusted: true
 # Menu bar toolkit with keep-awake, system monitor and volume mixer
 cask "vorssaint"
 # Multiplayer code editor
