@@ -1,0 +1,11 @@
+{
+  "where-am-i": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "sh \"$HOME/.claude/hooks/where-am-i.sh\" agy",
+        "timeout": 5
+      }
+    ]
+  }
+}
