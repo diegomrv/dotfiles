@@ -7,11 +7,24 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "agent_servers": {
+    "codex-acp": {
+      "type": "registry"
+    },
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
   "ssh_connections": [
     {
       "host": "bahamut",
       "args": [],
       "projects": [
+        {
+          "paths": [
+            "/Users/drodriguez/mainframe"
+          ]
+        },
         {
           "paths": [
             "/Users/drodriguez/projects/sites/ticketin"
