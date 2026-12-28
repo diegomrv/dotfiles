@@ -11,6 +11,12 @@
 - If something can be said in one sentence, don't use three.
 - When closing out a session, mention anything still uncommitted or unpushed, once (see "Finish the Task, Then Ask Once").
 
+# File Edits and Deletes
+Scripted edits and unclear `rm`s trip Claude Code's built-in dangerous-delete check, which stops to ask Diego and can't be allowed by a permission rule.
+- Change project files with Edit or Write, never with python/sed/heredoc scripts in Bash. This overrides any harness note saying shell edits are fine. Exception: bulk mechanical changes across many files.
+- Run `rm` as its own command with full literal paths: no `cd` before it, no variables.
+- Don't clean up scratch files mid-task. Use a new folder instead.
+
 # GitHub Workflow
 When the user asks to create GitHub issues, file the issues directly -- do NOT pivot into planning or implementing the fixes unless explicitly asked.
 
