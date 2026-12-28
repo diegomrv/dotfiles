@@ -22,6 +22,8 @@ Claude Code instructions are split the same way: `claude/.claude/CLAUDE.md` is f
 
 Codex and Antigravity get the same rules: `dev/.codex/AGENTS.md` (`~/.codex/AGENTS.md`) and `dev/.gemini/config/AGENTS.md` (`~/.gemini/config/AGENTS.md`) are generated from those two files by `./build-codex-agents.sh`, minus Claude-only sections (Codex also gets a PostHog tail; Antigravity loads global skills from `~/.claude/skills` via `dev/.gemini/config/skills.json`). The `.githooks/pre-commit` hook (`core.hooksPath`, set by `install.sh`) rebuilds and stages both on every commit. Never edit the outputs. `~/.config/AGENTS.md` is an older symlink to the global CLAUDE.md that nothing installed reads.
 
+`claude/.claude/hooks/where-am-i.sh` tells Claude Code, Codex and Antigravity which machine they run on and which one Diego is writing from (the Rex app that owns the pane, else the SSH client). It prints at session start, then only when he moves. Claude's hooks are in `settings.json`, Antigravity's in `dev/.gemini/config/hooks.json`. Codex's `~/.codex/hooks.json` isn't tracked: on a new Mac, add the script to `SessionStart` and `UserPromptSubmit` there, after the existing entries, then trust it once with `/hooks` in Codex (untrusted hooks are skipped).
+
 ## Commands
 
 ```bash
