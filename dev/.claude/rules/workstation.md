@@ -4,7 +4,7 @@ Diego's operational repo is `~/mainframe/` on **bahamut, and only there** (one c
 Project decisions (PRs, client calls, design or scope choices) go in that project's own repo (e.g. `docs/decisions.md`), NOT the mainframe log. Only log there when a decision reaches beyond the project.
 
 # Which Mac You're On
-A hook says it at session start ("This session runs on X. Diego is writing from Y") and again only if he moves; the latest line wins. No line: check with `scutil --get LocalHostName`. What he just downloaded, his clipboard, his browser and his screen are on the Mac he's writing from.
+A hook says it at session start ("This session runs on X. Diego is writing from Y") and again only if he moves; the latest line wins. No line: check with `scutil --get LocalHostName`. What he just downloaded, his clipboard, his browser and his screen are on the machine he's writing from (a Mac, or a phone: iPhone with Rex's app, Z Fold with Muxr).
 
 - **bahamut** (headless, runs the agents and holds all the projects): he's almost never sitting at it, he connects through Rex.
 - **sisyphus** (desk), **highwind** (MacBook): projects cloned there are separate copies, and so are Claude's notes about them.

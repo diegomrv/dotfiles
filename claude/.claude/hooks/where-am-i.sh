@@ -48,7 +48,9 @@ if [ -n "$REX_BLOCK" ]; then
     jq -r '.block.owner // empty' 2>/dev/null)
   [ -n "$owner" ] && from=$("$rex_bin" --autostart=false --timeout 2s client list --json 2>/dev/null |
     jq -r --arg o "$owner" '.clients[] | select(.client_id == $o) | .info
-      | if .name == "muxrd" then "his phone" else .label // empty end' 2>/dev/null | lower)
+      | if .name == "muxrd" then "his Z Fold (Android, Muxr app)"
+        elif (.platform // "" | test("^(ios|iphone|ipad)"; "i")) then "his iPhone (Rex app)"
+        else .label // empty | ascii_downcase end' 2>/dev/null)
 elif [ -n "$SSH_CONNECTION" ]; then
   via=SSH
   ip=${SSH_CONNECTION%% *}
