@@ -9,7 +9,21 @@ description: Google Workspace from the terminal through Diego's local `gwsa` wra
 
 **Changed on 2027-01-01.** `gwsa` used to wrap `gws`. Old commands (`gmail users messages list --params '{...}'`) no longer work; if a doc still shows one, translate it with the examples below and fix the doc.
 
-**`gwsa-rest` is the old tool and not for agents.** From 2027-02-01 Google requires AI agents to use `gwscli` or its MCP servers, and keeps the direct API for plain, non-AI scripts. Only such scripts call `gwsa-rest`. Don't run it as a fallback, and don't hand work to a script to get around a prompt or a block.
+**`gwsa-rest` is the old tool and not for agents.** From 2027-02-01 Google requires AI agents to use `gwscli` or its MCP servers, and keeps the direct API for plain, non-AI scripts. Only such scripts call `gwsa-rest`, with the one exception below. Don't run it as a fallback, and don't hand work to a script to get around a prompt or a block.
+
+## The work calendar (exception, Diego's choice on 2027-01-01)
+
+Google refuses `gwsa work calendar` on Diego's own calendar: `one or more calendars are restricted by DLP or grounding policies`. It's probably on Google's side: others report it since 2026-12-06 on Workspaces with no restricting rule, and nothing in the Admin console explains it. So, for the `work` calendar only:
+
+- **Until 2027-01-31:** use the old tool.
+
+  ```bash
+  gwsa-rest work calendar events list --params '{"calendarId":"primary","timeMin":"2027-01-04T00:00:00-06:00","timeMax":"2027-01-05T00:00:00-06:00","singleEvents":true,"orderBy":"startTime","timeZone":"America/Mexico_City"}'
+  ```
+
+- **From 2027-02-01:** never `gwsa-rest`. Use `gwsa` if it has opened up, else the claude.ai Google Calendar connector for `diego@strangepixels.co` (`list_events`, `list_calendars`). Tested 2027-01-01: same 9 events for the week as the old tool.
+
+`tools/gwsa/calendar-check.sh` in mainframe tries `gwsa` every morning and puts a line on the finanzas dashboard when it opens, or on 2027-01-25 if it hasn't. "Re-test the work calendar" means: try `gwsa` again, search the web for the error text (start with github.com/openbot-hub/openbot/issues/27917 and github.com/esmworks/leafdesk/issues/114), then update this section, `references/sops/gwsa.md` and the briefing (`finanzas/brief.mts`) with whichever route won.
 
 ## Where it is
 
@@ -95,10 +109,10 @@ Approved with "always" on 2027-01-01, so they run unattended until about 2027-04
 ## Failure modes
 
 - **`work` mail from outside StrangePixels** (clients, GitHub, anyone external): Google asks Diego to approve reading it, search previews included, unless he has picked "always" for that action (`search_threads`, `get_thread`, `get_message` each count separately). `--view THREAD_VIEW_IDS_ONLY` works without asking. It comes from the Workspace's "External data access" setting (Admin console > AI and agents > Agent access controls). `personal` doesn't have this.
-- **`work` calendar: `one or more calendars are restricted by DLP or grounding policies`.** Every call on Diego's own work calendar is refused, even for an empty hour (seen 2027-01-01). Probably on Google's side: others report it since 2026-12-06 on Workspaces with no restricting rule, and Diego checked the Admin console that day (Calendar is on in Workspace Intelligence, no data protection rule mentions Calendar). Try the call, it may get fixed; if it's still refused, say the work calendar is unavailable.
+- **`work` calendar: `one or more calendars are restricted by DLP or grounding policies`.** Known, see "The work calendar" above. Every call is refused, even for an empty hour. Diego checked the Admin console on 2027-01-01: Calendar is on in Workspace Intelligence, and no data protection rule mentions Calendar.
 - **Signed out, expired or revoked:** Diego signs in again. From bahamut, `~/mainframe/tools/gwsa/signin.sh <account> <email> <his Mac>` opens the page on the Mac he's using. Run it in the background.
 - **`gwscli is not on PATH`:** it's installed in `~/.local/bin` by Google's installer, and its docs are in `~/.gwscli/`.
-- Report the actual error message. Don't fall back to `gwsa-rest` or the claude.ai MCPs on your own.
+- Report the actual error message. Apart from the work calendar, don't fall back to `gwsa-rest` or the claude.ai MCPs on your own.
 
 ## Inside mainframe
 
