@@ -77,7 +77,10 @@ Google asks a person to approve some actions: touching something shared or from 
 
 **The "always" choices only show up in a terminal.** The error you get without one lists just `ALLOW_ONCE` and `DENY_ONCE`, so don't conclude from it that "always" isn't possible.
 
-`personal calendar create_event` was approved with "always" on 2027-01-01, so it runs unattended until about 2027-04-01.
+Approved with "always" on 2027-01-01, so they run unattended until about 2027-04-01:
+
+- `personal calendar create_event`
+- `work gmail search_threads` and `work gmail get_thread`, for mail from outside. `get_message` still asks, so read `work` mail with `get_thread`.
 
 ## Footguns
 
