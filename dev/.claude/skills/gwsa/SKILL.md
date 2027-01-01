@@ -1,96 +1,100 @@
 ---
 name: gwsa
-description: Google Workspace from the terminal through Diego's local `gwsa` wrapper (Gmail, Google Calendar, Drive, Sheets, Docs, Slides, Tasks, People and the rest of the `gws` surface). Use whenever a task reads or writes email, calendar events, Drive files, spreadsheets or documents in Diego's personal or StrangePixels Google accounts, when a request mentions Gmail, Calendar, Drive, Sheets or Docs, or before calling `gws` directly. Covers the invocation shape, account choice, --params vs --json, auth errors and footguns.
+description: Google Workspace from the terminal through Diego's local `gwsa` wrapper (Gmail, Google Calendar, Drive, Sheets, Docs, Slides, Tasks, People), which runs Google's official `gwscli` as the right account. Use whenever a task reads or writes email, calendar events, Drive files, spreadsheets or documents in Diego's personal or StrangePixels Google accounts, when a request mentions Gmail, Calendar, Drive, Sheets or Docs, or before calling `gwscli` or `gws` directly. Covers the invocation shape, account choice, Google's approval prompts, sign-in and footguns.
 ---
 
 # Skill: gwsa
 
-`gws` (the Google Workspace CLI) is single-account by design. `gwsa` is Diego's zsh wrapper that keeps one credential store per Google account and forwards every call to `gws` with the right `GOOGLE_WORKSPACE_CLI_CONFIG_DIR`. Every Google Workspace call from an agent goes through `gwsa`, never through bare `gws` (bare `gws` has no credentials, or the wrong account's) and not through the claude.ai Gmail / Calendar / Drive MCP tools unless Diego asks for them (they truncate Gmail bodies, cover a fraction of the surface and need Anthropic's cloud).
+`gwscli` is Google's own Workspace CLI for agents. It holds one sign-in per OS user, so `gwsa` gives each Google account its own home folder and runs `gwscli` there. Every Google Workspace call from an agent goes through `gwsa`: never bare `gwscli` (it isn't signed in), and not the claude.ai Gmail / Calendar / Drive MCP tools unless Diego asks for them.
+
+**Changed on 2027-01-01.** `gwsa` used to wrap `gws`. Old commands (`gmail users messages list --params '{...}'`) no longer work; if a doc still shows one, translate it with the examples below and fix the doc.
+
+**`gwsa-rest` is the old tool and not for agents.** From 2027-02-01 Google requires AI agents to use `gwscli` or its MCP servers, and keeps the direct API for plain, non-AI scripts. Only such scripts call `gwsa-rest`. Don't run it as a fallback, and don't hand work to a script to get around a prompt or a block.
 
 ## Where it is
 
 | | |
 |---|---|
 | Command | `gwsa` on PATH (`~/.local/bin/gwsa` → `~/projects/code/gwsa/gwsa`) |
-| Repo | `~/projects/code/gwsa/` (README: Google Cloud setup, encryption, quirks) |
-| Credentials | `~/projects/code/gwsa/credentials/<account>/credentials.enc`, Keychain-bound per machine. Never `cat` / `Read` these, `client_secret.json`, or any `token_cache.json` |
 | Accounts | `personal` = Diego's `@gmail.com`. `work` = `@strangepixels.co` |
-| Machines | Mac Mini (bahamut) and MacBook (highwind). `gws` via `brew install googleworkspace-cli`, never npm (PATH shadowing). Not on kraken |
+| Sign-ins | `~/.config/gwsa/`. Never `cat` / `Read` anything in there: tokens in plain text |
+| Machines | bahamut only so far. Elsewhere, if `command -v gwscli` finds nothing, `gwsa` is still the old tool: tell Diego instead of working around it |
 
-**Default to `personal`.** Use `work` only when the context is clearly StrangePixels: `strangepixels.co` addresses, the work calendar (`diego@strangepixels.co`), client or team email threads.
+**Default to `personal`.** Use `work` only when the context is clearly StrangePixels: `strangepixels.co` addresses, client or team email threads.
 
 ## Shape
 
 ```
-gwsa <account> <gws args...>     # forward to gws under that account
-gwsa accounts                    # list configured accounts
-gwsa whoami <account>            # auth check: runs `gws auth status` under that account
-gwsa setup <account> -s drive,gmail,calendar,sheets,docs   # (re)login, see Failure modes
+gwsa <account> <service> <action> --flag value ...
+gwsa accounts
+gwsa whoami <account>                       # who is signed in, with which scopes
+gwsa <account> <service> --help             # actions: gmail calendar drive sheets docs slides tasks people chat
+gwsa <account> <service> <action> --help    # flags
+gwsa <account> <service> <action> --schema  # what the output looks like
 ```
 
-`whoami` prints the signed-in address (`user`), auth method, scopes and enabled APIs, and whether the token is valid.
-
-The `gws` surface is `<service> <resource> <method>` mirroring the Google API: `gmail users messages list`, `calendar events insert`, `drive files create`. `gwsa personal <service> --help` lists resources; `gwsa personal --help` lists services. Unlisted APIs take `<api>:<version>` syntax.
-
-## --params vs --json
-
-- `--params` is query / URL parameters ONLY: identifiers and filters (`userId`, `calendarId`, `q`, `maxResults`, `timeMin`).
-- `--json` is the request body: the resource being created or updated (event, message, file metadata).
-
-Putting body fields in `--params` fails with confusing API errors (`calendar events insert` returns `400: Missing end time.` when the whole event sits in `--params`).
+Output is JSON on stdout. Errors go to stderr with exit status 1.
 
 ## Common invocations
 
-Gmail:
+Gmail (`--query` takes normal Gmail search syntax):
 
 ```bash
-gwsa personal gmail users getProfile --params '{"userId":"me"}'
-gwsa personal gmail users messages list --params '{"userId":"me","q":"is:unread newer_than:1d","maxResults":25}'
-gwsa personal gmail users messages get --params '{"userId":"me","id":"<msgId>","format":"full"}'
-gwsa personal gmail users threads list --params '{"userId":"me","q":"label:Banks after:<unix_ts>","maxResults":100}'
-gwsa personal gmail users threads get --params '{"userId":"me","id":"<threadId>","format":"full"}'
-gwsa personal gmail users messages attachments get --params '{"userId":"me","messageId":"<msgId>","id":"<attachmentId>"}'
+gwsa personal gmail search_threads --query 'is:unread newer_than:1d' --pageSize 25
+gwsa personal gmail search_threads --query 'label:Banks' --pageSize 50 --view THREAD_VIEW_IDS_ONLY   # next page: --pageToken
+gwsa personal gmail get_thread --threadId <id>      # messages[]: id, sender, subject, date, plaintextBody, attachments
+gwsa personal gmail get_message --messageId <id> --messageFormat FULL_CONTENT   # adds htmlBody
 ```
 
-Calendar (always pass `timeZone` as `America/Mexico_City`):
+Calendar (the default calendar is the account's own):
 
 ```bash
-gwsa personal calendar events list --params '{"calendarId":"primary","timeMin":"<RFC3339>","timeMax":"<RFC3339>","singleEvents":true,"orderBy":"startTime","timeZone":"America/Mexico_City"}'
-gwsa work     calendar events list --params '{"calendarId":"primary","timeMin":"<RFC3339>","timeMax":"<RFC3339>","singleEvents":true,"orderBy":"startTime","timeZone":"America/Mexico_City"}'
-gwsa personal calendar events insert --params '{"calendarId":"primary"}' --json '{"start":{"date":"YYYY-MM-DD"},"end":{"date":"YYYY-MM-DD"},"summary":"...","description":"..."}'
+gwsa personal calendar list_events --startTime 2027-01-04T00:00:00 --endTime 2027-01-05T00:00:00 --timeZone America/Mexico_City
+gwsa personal calendar create_event --summary '...' --startTime 2027-01-04T10:00:00 --endTime 2027-01-04T11:00:00 --timeZone America/Mexico_City --notificationLevel NONE
 ```
 
-Drive:
+Drive, Sheets, Docs:
 
 ```bash
-gwsa personal drive files list --params "{\"pageSize\":10,\"q\":\"name contains 'report'\"}"
-gwsa personal drive files create --json '{"name":"...","mimeType":"application/vnd.google-apps.spreadsheet"}' --upload file.xlsx   # xlsx -> native Sheet
+gwsa work drive search_files --query "title contains 'report' and owner = 'me'" --pageSize 10 --excludeContentSnippets
+gwsa work sheets get_values --spreadsheetId <id> --range 'Sheet1!A1:D20'    # .values
+gwsa work docs read_doc --documentId <id>                                   # every tab, in .content.tabs
+# from --help, writing not tried yet: check the result
+gwsa work drive create_file --title 'Report' --filePath report.xlsx --contentMimeType application/vnd.openxmlformats-officedocument.spreadsheetml.sheet   # should become a Google Sheet
 ```
 
-Run independent calls (personal + work, several accounts or services) in parallel.
+A search or read that touches files owned by someone outside needs Diego's approval (next section). Adding `owner = 'me'` avoids it when his own files are enough.
+
+## Google's approval prompts
+
+Google asks a person to approve some actions: touching something shared or from outside, sharing, trashing and deleting. `gwsa` closes stdin when there's no terminal, so the call fails with `confirmation required via stdin` instead of hanging.
+
+**The answer is Diego's, never yours.** Don't pipe one in. Open a Rex pane that runs the same command, and tell him exactly what to type, because the prompt shows friendly names but only accepts these:
+
+- `ALLOW_ONCE`
+- `ALLOW_TOOL_ALWAYS` (not offered for every action, lasts 90 days)
+- `DENY_ONCE`
+
+`personal calendar create_event` was approved with "always" on 2027-01-01, so it runs unattended until about 2027-04-01. Deleting events asks every time.
 
 ## Footguns
 
-- **Don't redirect stderr into stdout.** `gws` prints `Using keyring backend: keyring` on stderr before the JSON. `gwsa ... | jq` is fine; `gwsa ... 2>&1 | jq` corrupts the JSON.
-- **All-day events use an EXCLUSIVE `end.date`.** One day on July 10 is `{"start":{"date":"2026-07-10"},"end":{"date":"2026-07-11"}}`. Same start and end is rejected.
-- **`--upload` paths must be inside the current directory.** `gws` rejects `--upload /tmp/file.xlsx` with `resolves to ... outside the current directory`. `cd` to the file's directory and pass a relative path.
-- **Writes are real.** Sending mail, creating or deleting events, trashing messages and sharing files hit Diego's live accounts. Confirm before anything outward-facing or hard to undo; reads need no confirmation.
-- **Never read the credential files** (see the table above). Surface errors verbatim instead.
+- **Don't mix stderr into stdout** (`2>&1 | jq`): errors are JSON too.
+- **All-day events:** `--allDay`, and the end is EXCLUSIVE. July 10 is `--startTime 2027-07-10T00:00:00 --endTime 2027-07-11T00:00:00`.
+- **`search_threads` shows 5 messages per thread at most** and 50 threads per page. `get_thread` has them all.
+- **No attachment downloads.** `gwscli` only lists them (filename, type). Tell Diego what's missing.
+- **`--messageFormat RAW`** (the original headers) is refused for messages with attachments.
+- **Google says `The service is currently unavailable` now and then.** Retry once after a few seconds before reporting a failure.
+- **Writes are real.** Sending mail, creating events and sharing files hit Diego's live accounts. Confirm before anything outward-facing or hard to undo, even when Google doesn't ask.
 
 ## Failure modes
 
-- **`401 invalid_grant: Token has been expired or revoked`**: the refresh token is dead (password change, 6 months unused, access revoked; the OAuth app has been In production since 2026-09-28, so the old 7-day Testing expiry no longer applies). Re-auth, Diego approves in the browser:
-
-  ```bash
-  (gwsa setup personal -s drive,gmail,calendar,sheets,docs > /tmp/gws_login.log 2>&1 &)
-  # then: open "<url printed in the log>"; the local callback finishes the flow
-  ```
-
-- **`403: Caller does not have required permission to use project <id>`** (usually the first call from `work`): the account has no IAM role on the Cloud project that owns the OAuth client. The error includes the IAM grant URL; the fix is a one-time grant (Editor or Service Usage Consumer), not a re-login. The existing token works once it propagates (~30 s).
-- **`403 appNotAuthorizedToFile: The user has not granted the app <id> write access to the file`**: the token has `drive.readonly` + `drive.file` (what `-s drive` grants), so it reads any file but writes only files gwsa created. Commenting on or editing someone else's file (a client's Google Doc) needs the full `https://www.googleapis.com/auth/drive` scope. Since 2026-11-05 `work` has it; `personal` doesn't. To add it: re-login with the current scope list (from `gwsa whoami <account>`) plus that one, `gwsa setup <account> --scopes "<comma list>"` (same background + `open` flow as above). Then move `credentials/<account>/token_cache.json` aside (rename, don't read it): the cached access token keeps the old scopes until it expires (~1 h), so calls still fail right after a successful re-login. Delete the renamed copy once a call works.
-- **`gws: command not found`**: `brew install googleworkspace-cli`. `gwsa` itself is the symlink in `~/.local/bin`.
-- Report the actual error message. Do not fall back to the claude.ai Gmail / Calendar / Drive MCPs on your own.
+- **`work` mail from outside StrangePixels** (clients, GitHub, anyone external): Google asks Diego to approve each read, search previews included, with no "always" option (seen 2027-01-01). `--view THREAD_VIEW_IDS_ONLY` works without asking, so you can count matches, not read them. To read one, open a Rex pane with the `get_thread` command. `personal` doesn't have this.
+- **`work` calendar: `one or more calendars are restricted by DLP or grounding policies`.** An admin setting in the StrangePixels Workspace blocks agents from it (seen 2027-01-01, every calendar call). Not fixable from here: say the work calendar is unavailable.
+- **Signed out, expired or revoked:** Diego signs in again. From bahamut, `~/mainframe/tools/gwsa/signin.sh <account> <email> <his Mac>` opens the page on the Mac he's using. Run it in the background.
+- **`gwscli is not on PATH`:** it's installed in `~/.local/bin` by Google's installer, and its docs are in `~/.gwscli/`.
+- Report the actual error message. Don't fall back to `gwsa-rest` or the claude.ai MCPs on your own.
 
 ## Inside mainframe
 
-Mainframe skills (`good-morning`, `bank-email-sweep`, `sure-import`) build on this. Mainframe-specific rules live in `~/mainframe/references/sops/gwsa.md`.
+`bank-email-sweep` and `sure-import` build on this. Mainframe-specific rules, and what still runs on `gwsa-rest`, live in `~/mainframe/references/sops/gwsa.md`.
