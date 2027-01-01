@@ -18,7 +18,7 @@ description: Google Workspace from the terminal through Diego's local `gwsa` wra
 | Command | `gwsa` on PATH (`~/.local/bin/gwsa` → `~/projects/code/gwsa/gwsa`) |
 | Accounts | `personal` = Diego's `@gmail.com`. `work` = `@strangepixels.co` |
 | Sign-ins | `~/.config/gwsa/`. Never `cat` / `Read` anything in there: tokens in plain text |
-| Machines | bahamut only so far. Elsewhere, if `command -v gwscli` finds nothing, `gwsa` is still the old tool: tell Diego instead of working around it |
+| Machines | bahamut only so far. Anywhere `command -v gwscli` finds nothing, `gwsa` isn't set up for agents, even if the command exists: tell Diego instead of working around it |
 
 **Default to `personal`.** Use `work` only when the context is clearly StrangePixels: `strangepixels.co` addresses, client or team email threads.
 
@@ -58,7 +58,7 @@ Drive, Sheets, Docs:
 ```bash
 gwsa work drive search_files --query "title contains 'report' and owner = 'me'" --pageSize 10 --excludeContentSnippets
 gwsa work sheets get_values --spreadsheetId <id> --range 'Sheet1!A1:D20'    # .values
-gwsa work docs read_doc --documentId <id>                                   # every tab, in .content.tabs
+gwsa work docs read_doc --documentId <id>                                   # text in .content.tabs (only checked on one-tab docs)
 # from --help, writing not tried yet: check the result
 gwsa work drive create_file --title 'Report' --filePath report.xlsx --contentMimeType application/vnd.openxmlformats-officedocument.spreadsheetml.sheet   # should become a Google Sheet
 ```
