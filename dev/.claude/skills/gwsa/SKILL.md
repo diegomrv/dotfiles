@@ -72,10 +72,12 @@ Google asks a person to approve some actions: touching something shared or from 
 **The answer is Diego's, never yours.** Don't pipe one in. Open a Rex pane that runs the same command, and tell him exactly what to type, because the prompt shows friendly names but only accepts these:
 
 - `ALLOW_ONCE`
-- `ALLOW_TOOL_ALWAYS` (not offered for every action, lasts 90 days)
+- `ALLOW_TOOL_ALWAYS` (this action from now on, for 90 days), `ALLOW_RESOURCE_ALWAYS` (this one email or file)
 - `DENY_ONCE`
 
-`personal calendar create_event` was approved with "always" on 2027-01-01, so it runs unattended until about 2027-04-01. Deleting events asks every time.
+**The "always" choices only show up in a terminal.** The error you get without one lists just `ALLOW_ONCE` and `DENY_ONCE`, so don't conclude from it that "always" isn't possible.
+
+`personal calendar create_event` was approved with "always" on 2027-01-01, so it runs unattended until about 2027-04-01.
 
 ## Footguns
 
@@ -89,8 +91,8 @@ Google asks a person to approve some actions: touching something shared or from 
 
 ## Failure modes
 
-- **`work` mail from outside StrangePixels** (clients, GitHub, anyone external): Google asks Diego to approve each read, search previews included, with no "always" option (seen 2027-01-01). `--view THREAD_VIEW_IDS_ONLY` works without asking, so you can count matches, not read them. To read one, open a Rex pane with the `get_thread` command. `personal` doesn't have this.
-- **`work` calendar: `one or more calendars are restricted by DLP or grounding policies`.** An admin setting in the StrangePixels Workspace blocks agents from it (seen 2027-01-01, every calendar call). Not fixable from here: say the work calendar is unavailable.
+- **`work` mail from outside StrangePixels** (clients, GitHub, anyone external): Google asks Diego to approve reading it, search previews included, unless he has picked "always" for that action (`search_threads`, `get_thread`, `get_message` each count separately). `--view THREAD_VIEW_IDS_ONLY` works without asking. It comes from the Workspace's "External data access" setting (Admin console > AI and agents > Agent access controls). `personal` doesn't have this.
+- **`work` calendar: `one or more calendars are restricted by DLP or grounding policies`.** Every call on Diego's own work calendar is refused, even for an empty hour (seen 2027-01-01). Cause unknown: others report it since 2026-12-06 on Workspaces with no restricting rule. Not fixable from here: say the work calendar is unavailable.
 - **Signed out, expired or revoked:** Diego signs in again. From bahamut, `~/mainframe/tools/gwsa/signin.sh <account> <email> <his Mac>` opens the page on the Mac he's using. Run it in the background.
 - **`gwscli is not on PATH`:** it's installed in `~/.local/bin` by Google's installer, and its docs are in `~/.gwscli/`.
 - Report the actual error message. Don't fall back to `gwsa-rest` or the claude.ai MCPs on your own.
