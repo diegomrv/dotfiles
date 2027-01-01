@@ -18,7 +18,7 @@ description: Google Workspace from the terminal through Diego's local `gwsa` wra
 | Command | `gwsa` on PATH (`~/.local/bin/gwsa` → `~/projects/code/gwsa/gwsa`) |
 | Accounts | `personal` = Diego's `@gmail.com`. `work` = `@strangepixels.co` |
 | Sign-ins | `~/.config/gwsa/`. Never `cat` / `Read` anything in there: tokens in plain text |
-| Machines | bahamut only so far. Anywhere `command -v gwscli` finds nothing, `gwsa` isn't set up for agents, even if the command exists: tell Diego instead of working around it |
+| Machines | bahamut only. Diego had the old one removed from highwind and sisyphus on 2027-01-01, so don't set it up there unless he asks: run it on bahamut (`ssh bahamut`) |
 
 **Default to `personal`.** Use `work` only when the context is clearly StrangePixels: `strangepixels.co` addresses, client or team email threads.
 
@@ -95,7 +95,7 @@ Approved with "always" on 2027-01-01, so they run unattended until about 2027-04
 ## Failure modes
 
 - **`work` mail from outside StrangePixels** (clients, GitHub, anyone external): Google asks Diego to approve reading it, search previews included, unless he has picked "always" for that action (`search_threads`, `get_thread`, `get_message` each count separately). `--view THREAD_VIEW_IDS_ONLY` works without asking. It comes from the Workspace's "External data access" setting (Admin console > AI and agents > Agent access controls). `personal` doesn't have this.
-- **`work` calendar: `one or more calendars are restricted by DLP or grounding policies`.** Every call on Diego's own work calendar is refused, even for an empty hour (seen 2027-01-01). Cause unknown: others report it since 2026-12-06 on Workspaces with no restricting rule. Not fixable from here: say the work calendar is unavailable.
+- **`work` calendar: `one or more calendars are restricted by DLP or grounding policies`.** Every call on Diego's own work calendar is refused, even for an empty hour (seen 2027-01-01). Probably on Google's side: others report it since 2026-12-06 on Workspaces with no restricting rule, and Diego checked the Admin console that day (Calendar is on in Workspace Intelligence, no data protection rule mentions Calendar). Try the call, it may get fixed; if it's still refused, say the work calendar is unavailable.
 - **Signed out, expired or revoked:** Diego signs in again. From bahamut, `~/mainframe/tools/gwsa/signin.sh <account> <email> <his Mac>` opens the page on the Mac he's using. Run it in the background.
 - **`gwscli is not on PATH`:** it's installed in `~/.local/bin` by Google's installer, and its docs are in `~/.gwscli/`.
 - Report the actual error message. Don't fall back to `gwsa-rest` or the claude.ai MCPs on your own.
